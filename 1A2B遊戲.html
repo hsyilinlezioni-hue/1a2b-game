@@ -1,0 +1,2009 @@
+```html
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>1A2B 猜數字遊戲</title>
+
+    <style>
+        /* =========================
+           基本設定
+        ========================= */
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family:
+                "Microsoft JhengHei",
+                "Noto Sans TC",
+                Arial,
+                sans-serif;
+
+            min-height: 100vh;
+
+            background:
+                radial-gradient(circle at top left, #7c83ff, transparent 35%),
+                radial-gradient(circle at bottom right, #b76cff, transparent 35%),
+                linear-gradient(135deg, #11152b, #242852);
+
+            color: #ffffff;
+
+            display: flex;
+            justify-content: center;
+            align-items: center;
+
+            padding: 30px 15px;
+        }
+
+
+        /* =========================
+           主容器
+        ========================= */
+
+        .game {
+            width: 100%;
+            max-width: 650px;
+
+            background: rgba(255, 255, 255, 0.1);
+
+            backdrop-filter: blur(20px);
+
+            border: 1px solid rgba(255,255,255,0.2);
+
+            border-radius: 30px;
+
+            padding: 30px;
+
+            box-shadow:
+                0 30px 80px rgba(0,0,0,0.4);
+        }
+
+
+        /* =========================
+           標題
+        ========================= */
+
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .header .icon {
+            font-size: 60px;
+            animation: float 2s infinite ease-in-out;
+        }
+
+        h1 {
+            font-size: 42px;
+            margin-top: 5px;
+        }
+
+        .subtitle {
+            color: rgba(255,255,255,0.7);
+            margin-top: 5px;
+        }
+
+
+        /* =========================
+           遊戲資訊
+        ========================= */
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+
+            margin-bottom: 20px;
+        }
+
+        .stat {
+            background: rgba(255,255,255,0.1);
+
+            border-radius: 18px;
+
+            padding: 15px;
+
+            text-align: center;
+        }
+
+        .stat-title {
+            font-size: 13px;
+            color: rgba(255,255,255,0.65);
+        }
+
+        .stat-value {
+            font-size: 26px;
+            font-weight: bold;
+
+            margin-top: 5px;
+        }
+
+
+        /* =========================
+           難度
+        ========================= */
+
+        .difficulty {
+            margin-bottom: 20px;
+        }
+
+        .difficulty-title {
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+
+        .difficulty-buttons {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .difficulty-btn {
+            background: rgba(255,255,255,0.12);
+
+            color: white;
+
+            border: 1px solid rgba(255,255,255,0.2);
+
+            padding: 12px;
+
+            border-radius: 12px;
+
+            cursor: pointer;
+
+            transition: 0.2s;
+        }
+
+        .difficulty-btn:hover {
+            transform: translateY(-2px);
+            background: rgba(255,255,255,0.2);
+        }
+
+        .difficulty-btn.active {
+            background: #6c63ff;
+            border-color: #8b85ff;
+        }
+
+
+        /* =========================
+           規則
+        ========================= */
+
+        .rules {
+            background: rgba(0,0,0,0.15);
+
+            border-radius: 18px;
+
+            padding: 18px;
+
+            line-height: 1.8;
+
+            margin-bottom: 20px;
+        }
+
+        .rules-title {
+            font-size: 18px;
+            font-weight: bold;
+
+            margin-bottom: 5px;
+        }
+
+        .a {
+            color: #66ffb3;
+            font-weight: bold;
+        }
+
+        .b {
+            color: #ffd166;
+            font-weight: bold;
+        }
+
+
+        /* =========================
+           輸入區
+        ========================= */
+
+        .input-area {
+            display: flex;
+            gap: 10px;
+
+            margin-bottom: 15px;
+        }
+
+        #guessInput {
+            flex: 1;
+
+            min-width: 0;
+
+            padding: 16px;
+
+            border: 2px solid rgba(255,255,255,0.3);
+
+            border-radius: 15px;
+
+            background: rgba(255,255,255,0.1);
+
+            color: white;
+
+            font-size: 28px;
+
+            text-align: center;
+
+            letter-spacing: 10px;
+
+            outline: none;
+
+            transition: 0.2s;
+        }
+
+        #guessInput::placeholder {
+            color: rgba(255,255,255,0.35);
+
+            font-size: 18px;
+
+            letter-spacing: 2px;
+        }
+
+        #guessInput:focus {
+            border-color: #8b85ff;
+
+            box-shadow:
+                0 0 20px rgba(108,99,255,0.4);
+        }
+
+
+        /* =========================
+           按鈕
+        ========================= */
+
+        button {
+            font-family: inherit;
+        }
+
+        #guessBtn,
+        #restartBtn {
+
+            border: none;
+
+            border-radius: 15px;
+
+            font-weight: bold;
+
+            cursor: pointer;
+
+            transition: 0.2s;
+        }
+
+        #guessBtn {
+
+            width: 110px;
+
+            background: linear-gradient(
+                135deg,
+                #6c63ff,
+                #8c52ff
+            );
+
+            color: white;
+
+            font-size: 18px;
+        }
+
+        #guessBtn:hover {
+            transform: translateY(-2px);
+
+            box-shadow:
+                0 10px 25px rgba(108,99,255,0.4);
+        }
+
+        #guessBtn:active {
+            transform: scale(0.96);
+        }
+
+        #guessBtn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+
+        /* =========================
+           提示文字
+        ========================= */
+
+        .message {
+            text-align: center;
+
+            min-height: 30px;
+
+            margin: 12px 0;
+
+            font-weight: bold;
+        }
+
+        .error {
+            color: #ff8b8b;
+        }
+
+        .success {
+            color: #66ffb3;
+        }
+
+
+        /* =========================
+           進度條
+        ========================= */
+
+        .progress-section {
+            margin: 20px 0;
+        }
+
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+
+            font-size: 14px;
+
+            margin-bottom: 8px;
+
+            color: rgba(255,255,255,0.7);
+        }
+
+        .progress-bar {
+            width: 100%;
+
+            height: 12px;
+
+            background: rgba(255,255,255,0.15);
+
+            border-radius: 20px;
+
+            overflow: hidden;
+        }
+
+        #progress {
+            height: 100%;
+
+            width: 0%;
+
+            background:
+                linear-gradient(
+                    90deg,
+                    #66ffb3,
+                    #6c63ff
+                );
+
+            border-radius: 20px;
+
+            transition: width 0.4s ease;
+        }
+
+
+        /* =========================
+           猜測紀錄
+        ========================= */
+
+        .history {
+            margin-top: 25px;
+        }
+
+        .history-title {
+            display: flex;
+
+            justify-content: space-between;
+
+            align-items: center;
+
+            margin-bottom: 12px;
+        }
+
+        .history-title h2 {
+            font-size: 20px;
+        }
+
+        #historyList {
+            max-height: 300px;
+
+            overflow-y: auto;
+        }
+
+        .history-item {
+
+            display: grid;
+
+            grid-template-columns: 45px 1fr 100px;
+
+            align-items: center;
+
+            gap: 10px;
+
+            background: rgba(255,255,255,0.09);
+
+            border-radius: 14px;
+
+            padding: 12px 15px;
+
+            margin-bottom: 8px;
+
+            animation: slideIn 0.3s ease;
+        }
+
+        .round {
+            color: rgba(255,255,255,0.5);
+
+            font-size: 14px;
+        }
+
+        .guess-number {
+            font-size: 22px;
+
+            font-weight: bold;
+
+            letter-spacing: 5px;
+        }
+
+        .result {
+            text-align: right;
+
+            font-size: 20px;
+
+            font-weight: bold;
+        }
+
+        .result-a {
+            color: #66ffb3;
+        }
+
+        .result-b {
+            color: #ffd166;
+        }
+
+
+        /* =========================
+           底部按鈕
+        ========================= */
+
+        #restartBtn {
+
+            width: 100%;
+
+            margin-top: 20px;
+
+            padding: 15px;
+
+            background: rgba(255,255,255,0.12);
+
+            color: white;
+
+            border: 1px solid rgba(255,255,255,0.2);
+
+            font-size: 17px;
+        }
+
+        #restartBtn:hover {
+
+            background: rgba(255,255,255,0.2);
+
+            transform: translateY(-2px);
+        }
+
+
+        /* =========================
+           勝利視窗
+        ========================= */
+
+        .win-overlay {
+
+            position: fixed;
+
+            inset: 0;
+
+            background: rgba(0,0,0,0.75);
+
+            backdrop-filter: blur(8px);
+
+            display: none;
+
+            justify-content: center;
+
+            align-items: center;
+
+            z-index: 1000;
+
+            padding: 20px;
+        }
+
+        .win-overlay.show {
+            display: flex;
+        }
+
+        .win-box {
+
+            width: 100%;
+
+            max-width: 450px;
+
+            background:
+                linear-gradient(
+                    135deg,
+                    #292d58,
+                    #171a35
+                );
+
+            border-radius: 30px;
+
+            padding: 40px 30px;
+
+            text-align: center;
+
+            border: 1px solid rgba(255,255,255,0.2);
+
+            box-shadow:
+                0 30px 80px rgba(0,0,0,0.6);
+
+            animation: popIn 0.5s ease;
+        }
+
+        .win-icon {
+            font-size: 80px;
+
+            animation: bounce 0.8s infinite alternate;
+        }
+
+        .win-box h2 {
+
+            font-size: 36px;
+
+            margin: 10px 0;
+        }
+
+        .answer {
+
+            font-size: 42px;
+
+            font-weight: bold;
+
+            letter-spacing: 10px;
+
+            color: #66ffb3;
+
+            margin: 15px 0;
+        }
+
+        .win-info {
+
+            color: rgba(255,255,255,0.7);
+
+            line-height: 2;
+
+            margin-bottom: 20px;
+        }
+
+        .win-button {
+
+            width: 100%;
+
+            padding: 15px;
+
+            border: none;
+
+            border-radius: 15px;
+
+            background:
+                linear-gradient(
+                    135deg,
+                    #6c63ff,
+                    #8c52ff
+                );
+
+            color: white;
+
+            font-size: 18px;
+
+            font-weight: bold;
+
+            cursor: pointer;
+        }
+
+
+        /* =========================
+           彩帶
+        ========================= */
+
+        .confetti {
+
+            position: fixed;
+
+            top: -20px;
+
+            z-index: 2000;
+
+            pointer-events: none;
+
+            animation:
+                confettiFall
+                linear
+                forwards;
+        }
+
+
+        /* =========================
+           動畫
+        ========================= */
+
+        @keyframes float {
+
+            0%, 100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        @keyframes slideIn {
+
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes popIn {
+
+            from {
+                opacity: 0;
+                transform: scale(0.5);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        @keyframes bounce {
+
+            from {
+                transform: translateY(0);
+            }
+
+            to {
+                transform: translateY(-15px);
+            }
+        }
+
+        @keyframes confettiFall {
+
+            to {
+                transform:
+                    translateY(110vh)
+                    rotate(720deg);
+
+                opacity: 0;
+            }
+        }
+
+
+        /* =========================
+           手機版
+        ========================= */
+
+        @media (max-width: 550px) {
+
+            body {
+                padding: 10px;
+            }
+
+            .game {
+                padding: 20px;
+
+                border-radius: 22px;
+            }
+
+            h1 {
+                font-size: 34px;
+            }
+
+            .header .icon {
+                font-size: 45px;
+            }
+
+            .stats {
+                gap: 7px;
+            }
+
+            .stat {
+                padding: 10px 5px;
+            }
+
+            .stat-value {
+                font-size: 21px;
+            }
+
+            .difficulty-buttons {
+                gap: 6px;
+            }
+
+            .difficulty-btn {
+                padding: 10px 5px;
+                font-size: 13px;
+            }
+
+            .input-area {
+                flex-direction: column;
+            }
+
+            #guessInput {
+                width: 100%;
+            }
+
+            #guessBtn {
+                width: 100%;
+                padding: 15px;
+            }
+
+            .history-item {
+                grid-template-columns: 35px 1fr 85px;
+                padding: 10px;
+            }
+
+            .guess-number {
+                font-size: 18px;
+            }
+
+            .result {
+                font-size: 17px;
+            }
+
+            .answer {
+                font-size: 34px;
+            }
+        }
+    </style>
+</head>
+
+
+<body>
+
+    <!-- =========================
+         遊戲主畫面
+    ========================== -->
+
+    <main class="game" id="game">
+
+        <header class="header">
+
+            <div class="icon">🎯</div>
+
+            <h1>1A2B</h1>
+
+            <p class="subtitle">
+                破解神秘的 4 位數密碼！
+            </p>
+
+        </header>
+
+
+        <!-- 遊戲統計 -->
+
+        <section class="stats">
+
+            <div class="stat">
+
+                <div class="stat-title">
+                    ⏱️ 時間
+                </div>
+
+                <div class="stat-value" id="timer">
+                    00:00
+                </div>
+
+            </div>
+
+
+            <div class="stat">
+
+                <div class="stat-title">
+                    🎯 猜測
+                </div>
+
+                <div class="stat-value">
+
+                    <span id="attempts">
+                        0
+                    </span>
+
+                    /
+
+                    <span id="maxAttempts">
+                        10
+                    </span>
+
+                </div>
+
+            </div>
+
+
+            <div class="stat">
+
+                <div class="stat-title">
+                    ⭐ 難度
+                </div>
+
+                <div class="stat-value" id="difficultyText">
+                    普通
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- 難度 -->
+
+        <section class="difficulty">
+
+            <div class="difficulty-title">
+                🎚️ 選擇難度
+            </div>
+
+            <div class="difficulty-buttons">
+
+                <button
+                    class="difficulty-btn"
+                    data-level="easy">
+
+                    😊 簡單
+                    <br>
+                    <small>15 次</small>
+
+                </button>
+
+
+                <button
+                    class="difficulty-btn active"
+                    data-level="normal">
+
+                    😎 普通
+                    <br>
+                    <small>10 次</small>
+
+                </button>
+
+
+                <button
+                    class="difficulty-btn"
+                    data-level="hard">
+
+                    🔥 困難
+                    <br>
+                    <small>7 次</small>
+
+                </button>
+
+            </div>
+
+        </section>
+
+
+        <!-- 規則 -->
+
+        <section class="rules">
+
+            <div class="rules-title">
+                📖 遊戲規則
+            </div>
+
+            <div>
+                <span class="a">A</span>
+                = 數字正確，而且位置正確
+            </div>
+
+            <div>
+                <span class="b">B</span>
+                = 數字正確，但位置錯誤
+            </div>
+
+            <div>
+                例如答案是 <strong>1234</strong>
+            </div>
+
+            <div>
+                猜 <strong>1243</strong>
+                → <span class="a">2A</span>
+                <span class="b">2B</span>
+            </div>
+
+        </section>
+
+
+        <!-- 輸入 -->
+
+        <section class="input-area">
+
+            <input
+                type="text"
+                id="guessInput"
+                maxlength="4"
+                inputmode="numeric"
+                autocomplete="off"
+                placeholder="輸入 4 位數"
+            >
+
+            <button id="guessBtn">
+                猜！ 🚀
+            </button>
+
+        </section>
+
+
+        <!-- 提示 -->
+
+        <div
+            class="message"
+            id="message">
+
+            開始挑戰吧！💪
+
+        </div>
+
+
+        <!-- 進度條 -->
+
+        <section class="progress-section">
+
+            <div class="progress-info">
+
+                <span>
+                    猜測進度
+                </span>
+
+                <span id="progressText">
+                    0%
+                </span>
+
+            </div>
+
+            <div class="progress-bar">
+
+                <div
+                    id="progress">
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- 猜測紀錄 -->
+
+        <section class="history">
+
+            <div class="history-title">
+
+                <h2>
+                    📋 猜測紀錄
+                </h2>
+
+                <span id="historyCount">
+                    0 次
+                </span>
+
+            </div>
+
+
+            <div id="historyList">
+
+                <div
+                    style="
+                    text-align:center;
+                    color:rgba(255,255,255,0.4);
+                    padding:20px;
+                    "
+                    id="emptyHistory">
+
+                    還沒有猜測紀錄
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- 重新開始 -->
+
+        <button id="restartBtn">
+            🔄 重新開始
+        </button>
+
+    </main>
+
+
+    <!-- =========================
+         勝利視窗
+    ========================== -->
+
+    <div
+        class="win-overlay"
+        id="winOverlay">
+
+        <div class="win-box">
+
+            <div class="win-icon">
+                🏆
+            </div>
+
+            <h2>
+                恭喜破關！
+            </h2>
+
+            <p>
+                你成功破解了密碼
+            </p>
+
+            <div
+                class="answer"
+                id="finalAnswer">
+
+            </div>
+
+            <div
+                class="win-info"
+                id="winInfo">
+
+            </div>
+
+            <button
+                class="win-button"
+                id="winRestart">
+
+                🎮 再玩一次
+
+            </button>
+
+        </div>
+
+    </div>
+
+
+    <script>
+
+        /* ==================================
+           遊戲設定
+        ================================== */
+
+        const levels = {
+
+            easy: {
+                name: "簡單",
+                maxAttempts: 15
+            },
+
+            normal: {
+                name: "普通",
+                maxAttempts: 10
+            },
+
+            hard: {
+                name: "困難",
+                maxAttempts: 7
+            }
+
+        };
+
+
+        /* ==================================
+           遊戲變數
+        ================================== */
+
+        let answer = "";
+
+        let attempts = 0;
+
+        let maxAttempts = 10;
+
+        let seconds = 0;
+
+        let timerInterval = null;
+
+        let gameOver = false;
+
+        let currentLevel = "normal";
+
+
+        /* ==================================
+           DOM 元素
+        ================================== */
+
+        const input =
+            document.getElementById("guessInput");
+
+        const guessBtn =
+            document.getElementById("guessBtn");
+
+        const restartBtn =
+            document.getElementById("restartBtn");
+
+        const message =
+            document.getElementById("message");
+
+        const attemptsText =
+            document.getElementById("attempts");
+
+        const maxAttemptsText =
+            document.getElementById("maxAttempts");
+
+        const timerText =
+            document.getElementById("timer");
+
+        const historyList =
+            document.getElementById("historyList");
+
+        const historyCount =
+            document.getElementById("historyCount");
+
+        const progress =
+            document.getElementById("progress");
+
+        const progressText =
+            document.getElementById("progressText");
+
+        const winOverlay =
+            document.getElementById("winOverlay");
+
+
+        /* ==================================
+           產生答案
+           
+           第一位不可以是 0
+           ================================== */
+
+        function generateAnswer() {
+
+            let digits = [];
+
+            // 第一位 1~9
+            const first =
+                Math.floor(Math.random() * 9) + 1;
+
+            digits.push(first);
+
+
+            // 其他三位 0~9
+            while (digits.length < 4) {
+
+                const num =
+                    Math.floor(Math.random() * 10);
+
+                if (!digits.includes(num)) {
+
+                    digits.push(num);
+
+                }
+            }
+
+
+            return digits.join("");
+
+        }
+
+
+        /* ==================================
+           計算 A / B
+           ================================== */
+
+        function calculateAB(guess) {
+
+            let A = 0;
+
+            let B = 0;
+
+
+            // A
+            for (let i = 0; i < 4; i++) {
+
+                if (guess[i] === answer[i]) {
+
+                    A++;
+
+                }
+
+            }
+
+
+            // B
+            for (let i = 0; i < 4; i++) {
+
+                if (
+                    answer.includes(guess[i]) &&
+                    guess[i] !== answer[i]
+                ) {
+
+                    B++;
+
+                }
+
+            }
+
+
+            return {
+                A,
+                B
+            };
+
+        }
+
+
+        /* ==================================
+           格式化時間
+           ================================== */
+
+        function formatTime(totalSeconds) {
+
+            const minutes =
+                Math.floor(totalSeconds / 60);
+
+            const seconds =
+                totalSeconds % 60;
+
+
+            return (
+                String(minutes).padStart(2, "0")
+                +
+                ":"
+                +
+                String(seconds).padStart(2, "0")
+            );
+
+        }
+
+
+        /* ==================================
+           開始計時
+           ================================== */
+
+        function startTimer() {
+
+            stopTimer();
+
+            timerInterval =
+                setInterval(() => {
+
+                    seconds++;
+
+                    timerText.textContent =
+                        formatTime(seconds);
+
+                }, 1000);
+
+        }
+
+
+        /* ==================================
+           停止計時
+           ================================== */
+
+        function stopTimer() {
+
+            if (timerInterval) {
+
+                clearInterval(timerInterval);
+
+                timerInterval = null;
+
+            }
+
+        }
+
+
+        /* ==================================
+           顯示訊息
+           ================================== */
+
+        function showMessage(
+            text,
+            type = ""
+        ) {
+
+            message.textContent = text;
+
+            message.className =
+                "message " + type;
+
+        }
+
+
+        /* ==================================
+           驗證輸入
+           ================================== */
+
+        function validateGuess(guess) {
+
+            if (!/^\d{4}$/.test(guess)) {
+
+                showMessage(
+                    "⚠️ 請輸入完整的 4 位數字！",
+                    "error"
+                );
+
+                return false;
+
+            }
+
+
+            const unique =
+                new Set(guess);
+
+
+            if (unique.size !== 4) {
+
+                showMessage(
+                    "⚠️ 4 個數字不能重複！",
+                    "error"
+                );
+
+                return false;
+
+            }
+
+
+            return true;
+
+        }
+
+
+        /* ==================================
+           進行猜測
+           ================================== */
+
+        function makeGuess() {
+
+            if (gameOver) {
+                return;
+            }
+
+
+            const guess =
+                input.value.trim();
+
+
+            if (!validateGuess(guess)) {
+
+                input.focus();
+
+                return;
+
+            }
+
+
+            attempts++;
+
+
+            const result =
+                calculateAB(guess);
+
+
+            updateStats();
+
+
+            addHistory(
+                guess,
+                result.A,
+                result.B
+            );
+
+
+            // 猜中
+            if (result.A === 4) {
+
+                winGame();
+
+                return;
+
+            }
+
+
+            // 次數用完
+            if (attempts >= maxAttempts) {
+
+                loseGame();
+
+                return;
+
+            }
+
+
+            showMessage(
+                `目前結果：${result.A}A${result.B}B`,
+                result.A > 0
+                    ? "success"
+                    : ""
+            );
+
+
+            input.value = "";
+
+            input.focus();
+
+        }
+
+
+        /* ==================================
+           新增紀錄
+           ================================== */
+
+        function addHistory(
+            guess,
+            A,
+            B
+        ) {
+
+            const empty =
+                document.getElementById(
+                    "emptyHistory"
+                );
+
+            if (empty) {
+                empty.remove();
+            }
+
+
+            const item =
+                document.createElement("div");
+
+            item.className =
+                "history-item";
+
+
+            item.innerHTML = `
+
+                <div class="round">
+                    #${attempts}
+                </div>
+
+                <div class="guess-number">
+                    ${guess}
+                </div>
+
+                <div class="result">
+                    <span class="result-a">
+                        ${A}A
+                    </span>
+                    <span class="result-b">
+                        ${B}B
+                    </span>
+                </div>
+
+            `;
+
+
+            historyList.prepend(item);
+
+
+            historyCount.textContent =
+                `${attempts} 次`;
+
+        }
+
+
+        /* ==================================
+           更新統計
+           ================================== */
+
+        function updateStats() {
+
+            attemptsText.textContent =
+                attempts;
+
+
+            const percent =
+                Math.min(
+                    (attempts / maxAttempts) * 100,
+                    100
+                );
+
+
+            progress.style.width =
+                percent + "%";
+
+
+            progressText.textContent =
+                Math.round(percent) + "%";
+
+        }
+
+
+        /* ==================================
+           勝利
+           ================================== */
+
+        function winGame() {
+
+            gameOver = true;
+
+            stopTimer();
+
+
+            input.disabled = true;
+
+            guessBtn.disabled = true;
+
+
+            document.getElementById(
+                "finalAnswer"
+            ).textContent = answer;
+
+
+            document.getElementById(
+                "winInfo"
+            ).innerHTML = `
+
+                🎯 猜測次數：
+                <strong>${attempts}</strong> 次
+                <br>
+
+                ⏱️ 完成時間：
+                <strong>${formatTime(seconds)}</strong>
+                <br>
+
+                ⭐ 難度：
+                <strong>${levels[currentLevel].name}</strong>
+
+            `;
+
+
+            winOverlay.classList.add("show");
+
+
+            createConfetti();
+
+
+            playWinSound();
+
+        }
+
+
+        /* ==================================
+           失敗
+           ================================== */
+
+        function loseGame() {
+
+            gameOver = true;
+
+            stopTimer();
+
+
+            input.disabled = true;
+
+            guessBtn.disabled = true;
+
+
+            showMessage(
+                `😢 次數用完了！答案是 ${answer}`,
+                "error"
+            );
+
+        }
+
+
+        /* ==================================
+           彩帶效果
+           ================================== */
+
+        function createConfetti() {
+
+            const emojis = [
+                "🎉",
+                "🎊",
+                "⭐",
+                "✨",
+                "💖",
+                "🏆"
+            ];
+
+
+            for (let i = 0; i < 100; i++) {
+
+                const confetti =
+                    document.createElement("div");
+
+
+                confetti.className =
+                    "confetti";
+
+
+                confetti.textContent =
+                    emojis[
+                        Math.floor(
+                            Math.random() *
+                            emojis.length
+                        )
+                    ];
+
+
+                confetti.style.left =
+                    Math.random() * 100 + "vw";
+
+
+                confetti.style.fontSize =
+                    (12 + Math.random() * 20)
+                    + "px";
+
+
+                confetti.style.animationDuration =
+                    (2 + Math.random() * 4)
+                    + "s";
+
+
+                confetti.style.animationDelay =
+                    Math.random() * 1.5
+                    + "s";
+
+
+                document.body.appendChild(
+                    confetti
+                );
+
+
+                setTimeout(() => {
+
+                    confetti.remove();
+
+                }, 6500);
+
+            }
+
+        }
+
+
+        /* ==================================
+           勝利音效
+           ================================== */
+
+        function playWinSound() {
+
+            try {
+
+                const AudioContext =
+                    window.AudioContext ||
+                    window.webkitAudioContext;
+
+
+                const audio =
+                    new AudioContext();
+
+
+                const notes = [
+                    523.25,
+                    659.25,
+                    783.99,
+                    1046.50
+                ];
+
+
+                notes.forEach(
+                    (frequency, index) => {
+
+                        const oscillator =
+                            audio.createOscillator();
+
+                        const gain =
+                            audio.createGain();
+
+
+                        oscillator.frequency.value =
+                            frequency;
+
+                        oscillator.type =
+                            "sine";
+
+
+                        gain.gain.setValueAtTime(
+                            0.001,
+                            audio.currentTime
+                        );
+
+
+                        gain.gain.exponentialRampToValueAtTime(
+                            0.3,
+                            audio.currentTime
+                            + index * 0.12
+                            + 0.02
+                        );
+
+
+                        gain.gain.exponentialRampToValueAtTime(
+                            0.001,
+                            audio.currentTime
+                            + index * 0.12
+                            + 0.4
+                        );
+
+
+                        oscillator.connect(gain);
+
+                        gain.connect(
+                            audio.destination
+                        );
+
+
+                        oscillator.start(
+                            audio.currentTime
+                            + index * 0.12
+                        );
+
+
+                        oscillator.stop(
+                            audio.currentTime
+                            + index * 0.12
+                            + 0.45
+                        );
+
+                    }
+                );
+
+            } catch (error) {
+
+                console.log(
+                    "瀏覽器不支援音效"
+                );
+
+            }
+
+        }
+
+
+        /* ==================================
+           設定難度
+           ================================== */
+
+        function setDifficulty(level) {
+
+            currentLevel = level;
+
+            maxAttempts =
+                levels[level].maxAttempts;
+
+
+            document.getElementById(
+                "difficultyText"
+            ).textContent =
+                levels[level].name;
+
+
+            maxAttemptsText.textContent =
+                maxAttempts;
+
+
+            document
+                .querySelectorAll(
+                    ".difficulty-btn"
+                )
+                .forEach(btn => {
+
+                    btn.classList.remove(
+                        "active"
+                    );
+
+                });
+
+
+            document
+                .querySelector(
+                    `[data-level="${level}"]`
+                )
+                .classList.add("active");
+
+
+            restartGame();
+
+        }
+
+
+        /* ==================================
+           重新開始
+           ================================== */
+
+        function restartGame() {
+
+            stopTimer();
+
+
+            answer =
+                generateAnswer();
+
+
+            attempts = 0;
+
+            seconds = 0;
+
+            gameOver = false;
+
+
+            input.disabled = false;
+
+            guessBtn.disabled = false;
+
+
+            input.value = "";
+
+
+            timerText.textContent =
+                "00:00";
+
+
+            attemptsText.textContent =
+                "0";
+
+
+            maxAttemptsText.textContent =
+                maxAttempts;
+
+
+            historyCount.textContent =
+                "0 次";
+
+
+            historyList.innerHTML = `
+
+                <div
+                    id="emptyHistory"
+                    style="
+                    text-align:center;
+                    color:rgba(255,255,255,0.4);
+                    padding:20px;
+                    "
+                >
+                    還沒有猜測紀錄
+                </div>
+
+            `;
+
+
+            progress.style.width =
+                "0%";
+
+
+            progressText.textContent =
+                "0%";
+
+
+            showMessage(
+                "開始挑戰吧！💪"
+            );
+
+
+            winOverlay.classList.remove(
+                "show"
+            );
+
+
+            input.focus();
+
+
+            startTimer();
+
+
+            // 開發測試用
+            console.log(
+                "答案：",
+                answer
+            );
+
+        }
+
+
+        /* ==================================
+           難度按鈕
+           ================================== */
+
+        document
+            .querySelectorAll(
+                ".difficulty-btn"
+            )
+            .forEach(button => {
+
+                button.addEventListener(
+                    "click",
+                    () => {
+
+                        setDifficulty(
+                            button.dataset.level
+                        );
+
+                    }
+                );
+
+            });
+
+
+        /* ==================================
+           猜測按鈕
+           ================================== */
+
+        guessBtn.addEventListener(
+            "click",
+            makeGuess
+        );
+
+
+        /* ==================================
+           Enter 鍵
+           ================================== */
+
+        input.addEventListener(
+            "keydown",
+            event => {
+
+                if (
+                    event.key === "Enter"
+                ) {
+
+                    makeGuess();
+
+                }
+
+            }
+        );
+
+
+        /* ==================================
+           重新開始
+           ================================== */
+
+        restartBtn.addEventListener(
+            "click",
+            restartGame
+        );
+
+
+        document
+            .getElementById("winRestart")
+            .addEventListener(
+                "click",
+                restartGame
+            );
+
+
+        /* ==================================
+           限制只能輸入數字
+           ================================== */
+
+        input.addEventListener(
+            "input",
+            () => {
+
+                input.value =
+                    input.value
+                        .replace(/\D/g, "")
+                        .slice(0, 4);
+
+            }
+        );
+
+
+        /* ==================================
+           遊戲開始
+           ================================== */
+
+        restartGame();
+
+    </script>
+
+</body>
+</html>
+```
